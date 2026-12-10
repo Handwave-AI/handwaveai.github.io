@@ -39,21 +39,8 @@
     padding:.62rem 1.15rem; border-radius:2px; border:1px solid var(--olive); }
   .btn:hover{ background:#3e452a; }
 
-  /* the stage: data gets grabbed, ordered, and resolved */
   .stage{ flex:1 0 auto; position:relative; display:flex; align-items:center; justify-content:center;
-    min-height:420px; padding:2.5rem 1.5rem 3rem; }
-  .bits{ position:absolute; inset:0; pointer-events:none; z-index:1; }
-  .bit{ position:absolute; left:0; top:0; white-space:nowrap; font-size:.95rem; color:var(--charcoal);
-    background:var(--ivory); border:1px solid var(--stone); border-radius:8px; padding:.45rem .8rem;
-    transition:transform 1.6s cubic-bezier(.6,.05,.25,1), opacity .9s ease, background .4s ease, border-color .4s ease, color .4s ease;
-    will-change:transform,opacity; }
-  .bit.dash{ border-style:dashed; }
-  .bit.ordered{ background:#FFFFFF; border-color:var(--sage); border-left:3px solid var(--olive); border-style:solid;
-    font-family:var(--mono); font-size:.8rem; letter-spacing:.04em; color:var(--olive); }
-  .wave{ position:absolute; top:0; bottom:0; left:-30%; width:30%; z-index:0; pointer-events:none; opacity:0;
-    background:linear-gradient(90deg, rgba(77,85,52,0) 0%, rgba(77,85,52,.10) 50%, rgba(77,85,52,0) 100%); }
-  .playing .wave.go{ animation:sweep 2.2s cubic-bezier(.5,0,.3,1) forwards; }
-  @keyframes sweep{ 0%{ left:-30%; opacity:1; } 100%{ left:110%; opacity:1; } }
+    min-height:380px; padding:2.5rem 1.5rem 3rem; }
 
   .resolve{ position:relative; z-index:2; text-align:center; max-width:46rem; }
   .resolve h1{ font-family:var(--serif); font-weight:600; letter-spacing:-.016em; line-height:1;
@@ -66,15 +53,6 @@
   .three span{ display:block; color:var(--muted); font-size:.95rem; line-height:1.45; }
   @media (max-width:640px){ .three{ grid-template-columns:1fr; gap:1rem; max-width:22rem; } }
   .resolve .btn{ font-size:1.02rem; padding:.75rem 1.4rem; }
-  .playing .resolve h1, .playing .resolve p, .playing .resolve .three, .playing .resolve .btn{ opacity:0; transform:translateY(10px); }
-  .done .resolve h1, .done .resolve p, .done .resolve .three, .done .resolve .btn{ opacity:1; transform:none;
-    transition:opacity 1s ease, transform 1s ease; }
-  .done .resolve p{ transition-delay:.4s; }
-  .done .resolve .three{ transition-delay:.6s; }
-  .done .resolve .btn{ transition-delay:.9s; }
-  .skip{ position:absolute; right:1.2rem; bottom:1rem; z-index:3; background:none; border:0; cursor:pointer;
-    font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
-  .done .skip{ display:none; }
 
   /* the pages, at the bottom */
   .doors{ position:relative; z-index:3; border-top:1px solid var(--stone); padding:1.6rem clamp(1.2rem,4vw,3rem) 1.4rem; }
@@ -85,19 +63,17 @@
   .doors a:hover{ border-color:var(--olive); transform:translateY(-2px); }
   .doors .dt{ display:block; font-family:var(--serif); font-weight:600; font-size:1.2rem; color:var(--charcoal); }
   .doors .dd{ display:block; color:var(--muted); font-size:.9rem; margin-top:.2rem; }
-  .playing .doors{ opacity:0; }
-  .done .doors{ opacity:1; transition:opacity .8s ease .7s; }
   .legal{ text-align:center; font-family:var(--mono); font-size:.7rem; letter-spacing:.06em; color:var(--muted); margin:1.2rem 0 0; }
 
   @media (max-width:860px){
     .doors ul{ grid-template-columns:1fr 1fr; }
     .doors li:last-child{ grid-column:1 / -1; }
     .top img{ height:36px; }
-    .stage{ min-height:460px; }
+    .stage{ min-height:420px; }
   }
 </style>
 </head>
-<body class="playing">
+<body>
 
 <div class="top">
   <a href="index.html" aria-label="Handwave AI home"><img src="handwave_logo_horizontal.png" alt="Handwave AI"></a>
@@ -105,8 +81,6 @@
 </div>
 
 <main class="stage" id="stage">
-  <div class="wave" aria-hidden="true"></div>
-  <div class="bits" aria-hidden="true"></div>
   <div class="resolve">
     <h1>Know. Then&nbsp;lead.</h1>
     <p class="line">When your numbers don’t agree and it’s costing you money, we find out why, fix it, and keep it fixed.</p>
@@ -117,7 +91,6 @@
     </div>
     <a class="btn" href="https://scheduler.zoom.us/aaron-nelson-c1mmxt/30-mins-with-aaron-1" data-ga="book_call_click" data-ga-loc="splash">Book a call</a>
   </div>
-  <button class="skip" type="button">Skip</button>
 </main>
 
 <nav class="doors" aria-label="Pages">
@@ -138,64 +111,6 @@
     if(!el || typeof gtag !== 'function') return;
     gtag('event', el.getAttribute('data-ga'), { location_on_page: el.getAttribute('data-ga-loc') || '', link_url: el.getAttribute('href') || '' });
   });
-
-  // The splash: scattered data is grabbed, put in order, and resolved into the line. About six and a half seconds.
-  (function(){
-    var body = document.body;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function finish(){ body.classList.remove('playing'); body.classList.add('done'); var b=document.querySelector('.bits'); if(b) b.innerHTML=''; }
-    var seen=false; try{ seen=localStorage.getItem('hw_splash_seen')==='1'; }catch(e){}
-    var replay=/[?&]replay/.test(location.search);
-    if(reduce || (seen && !replay)){ finish(); return; }
-    try{ localStorage.setItem('hw_splash_seen','1'); }catch(e){}
-
-    var words = ['Bookings','The register','The books','Payroll','The schedule','Spreadsheets',
-                 'Surveys','Email list','Invoices','Gift cards','Comps and voids','That one report'];
-    var stage = document.getElementById('stage'), layer = stage.querySelector('.bits'), wave = stage.querySelector('.wave');
-    var W = stage.clientWidth, H = stage.clientHeight, narrow = W < 640;
-    var timers = [];
-    function at(ms, fn){ timers.push(setTimeout(fn, ms)); }
-
-    if(narrow) words = words.slice(0,10);
-    var bits = words.map(function(w, i){
-      var el = document.createElement('span'); el.className = 'bit' + (i % 4 === 3 ? ' dash' : ''); el.textContent = w;
-      layer.appendChild(el); return el;
-    });
-
-    // 1. the mess: scattered, tilted, drifting in
-    bits.forEach(function(el){
-      var x = Math.random()*(W-170)+10, y = Math.random()*(H-60)+10, r = (Math.random()*16-8).toFixed(1);
-      el.style.opacity = '0';
-      el.style.transform = 'translate('+x+'px,'+(y-24)+'px) rotate('+r+'deg)';
-      el.dataset.x = x; el.dataset.y = y; el.dataset.r = r;
-    });
-    at(40, function(){ bits.forEach(function(el, i){
-      setTimeout(function(){ el.style.opacity = '1'; el.style.transform = 'translate('+el.dataset.x+'px,'+el.dataset.y+'px) rotate('+el.dataset.r+'deg)'; }, i*120);
-    }); });
-
-    // 2. the hand: a wave passes and pulls everything into order
-    at(2900, function(){
-      wave.classList.add('go');
-      var cols = narrow ? 2 : 4, cw = narrow ? Math.min(172,(W-24)/2) : 182, rh = narrow ? 42 : 50;
-      var rows = Math.ceil(bits.length/cols), gx = (W - cols*cw)/2, gy = (H - rows*rh)/2;
-      bits.forEach(function(el, i){
-        var c = i % cols, r = Math.floor(i/cols);
-        el.classList.add('ordered');
-        el.style.width = (cw-12)+'px'; el.style.textAlign = 'left'; el.style.overflow = 'hidden'; el.style.textOverflow = 'ellipsis';
-        el.style.transitionDelay = (c*70 + r*55)+'ms';
-        el.style.transform = 'translate('+(gx + c*cw)+'px,'+(gy + r*rh)+'px) rotate(0deg)';
-      });
-    });
-
-    // 3. resolved: the ordered data folds into one answer
-    at(5600, function(){
-      bits.forEach(function(el){ el.style.transitionDelay='0ms'; el.style.opacity='0';
-        el.style.transform = 'translate('+(W/2-60)+'px,'+(H/2-16)+'px) scale(.4)'; });
-    });
-    at(6500, finish);
-
-    stage.querySelector('.skip').addEventListener('click', function(){ timers.forEach(clearTimeout); finish(); });
-  })();
 </script>
 </body>
 </html>
